@@ -1,15 +1,18 @@
 {
   "name": "quillcheck-local",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Offline English proofreading rules and accessible review panels for text fields",
   "main": "quillcheck.js",
   "files": [
     "quillcheck.js",
     "demo.html",
-    "test.js"
+    "test.js",
+    "THIRD-PARTY.txt",
+    "verbs.json"
   ],
   "scripts": {
-    "test": "node test.js"
+    "test": "node test.js",
+    "build": "node build.cjs"
   },
   "publishConfig": {
     "access": "public"
@@ -18,5 +21,10 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/vinodh1988/quillcheck-local.git"
+  },
+  "devDependencies": {
+    "dictionary-en": "4.0.0",
+    "esbuild": "0.25.12",
+    "nspell": "2.1.5"
   }
 }

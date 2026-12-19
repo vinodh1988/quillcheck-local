@@ -1,36 +1,42 @@
-# QuillCheck Local
+# QuillCheck Local 0.2.0
 
-An experimental English checker with seven pattern rules. No dependencies or network requests. Open demo.html locally to try it.
+An offline US English proofreading library for native text fields. [Try the live demo](https://vinodh1988.github.io/quillcheck-local/demo.html).
+
+## Browser
 
 ~~~html
-<textarea data-grammar></textarea>
-<script src="./quillcheck.js"></script>
+<textarea data-grammar spellcheck="false"></textarea>
+<script src="https://cdn.jsdelivr.net/npm/quillcheck-local@0.2.0/quillcheck.js"></script>
 <script>const controls = QuillCheck.attachAll()</script>
 ~~~
 
-For npm, install the local tarball with npm install ./quillcheck-local-0.1.0.tgz and use:
+Alternatively load https://unpkg.com/quillcheck-local@0.2.0/quillcheck.js or copy quillcheck.js locally for offline use. The script includes the dictionary and makes no network requests.
 
-~~~js
-const { check, attach } = require('quillcheck-local');
-console.log(check('He go to the ofice.'));
-const control = attach('#message', { debounce: 250 }); // browser
-control.refresh(); // after programmatic value changes
-control.detach(); // remove listeners and panel
+Click a blue grammar or punctuation underline or a red spelling underline. Choose a correction or use the review buttons below the field. Escape closes the popup. Added words are shared in memory until reload. Refresh other open fields to update their suggestions.
+
+## npm
+
+~~~sh
+npm install quillcheck-local@0.2.0
 ~~~
 
-check returns an array with ruleId, offset and length in UTF-16 code units, original, replacement and message. attach accepts a selector or element. attachAll defaults to [data-grammar] and returns an array of controls. Use text/search inputs and textareas only. Style .qc-panel and its buttons in your CSS. Suggestions are reviewed individually and can be wrong, especially for questions, names and quotations. No full dictionary, inline highlighting or rich text support.
+~~~js
+const qc = require('quillcheck-local');
+qc.addWords(['QuillCheck']);
+console.log(qc.check('She has wrote the wrong adress.'));
+console.log(qc.suggest('adress'));
+~~~
 
-Run npm test for rule checks.
+In a browser, use qc.attach('#message', {debounce: 250, words: ['Acme']}) for one field. attachAll(selector, options) defaults to [data-grammar] and returns an array of controls. Call control.refresh() after programmatic changes and control.detach() before removing a field. Use only native textarea, text and search fields. Style .qc-panel and .qc-popup buttons with CSS.
 
-## Distribution
+## Behavior and limits
 
-After npm publication, verify the exact version on both CDNs before using either script URL. For fully offline use, bundle quillcheck.js locally.
+check(text, options) returns issues with ruleId, offset and length in UTF-16 units, original, replacement and message. Dictionary misses have a null replacement. Request candidates with suggest(word), which returns up to three words for inputs up to 24 characters. Set spelling to false to skip dictionary lookup while keeping explicit typo rules. The words option accepts an array of strings.
 
-- https://cdn.jsdelivr.net/npm/quillcheck-local@0.1.0/quillcheck.js
-- https://unpkg.com/quillcheck-local@0.1.0/quillcheck.js
+The grammar patterns cover selected agreement, repeated words, articles, punctuation and irregular verbs. Two verb patterns support 131 tested corrections. Names, regional variants and ambiguous sentences may trigger false positives. Suggestions always require review. Checks run synchronously. Large documents may be slow. Complex layouts, transformed fields and custom fonts can affect underline alignment.
 
-## GitHub release
+## Development
 
-Load the versioned script from https://cdn.jsdelivr.net/gh/vinodh1988/quillcheck-local@v0.1.0/quillcheck.js or download it for offline use. The library itself makes no network requests. A CDN script requires a network request to load.
+Run npm ci, edit source.js or verbs.json, then npm run build and npm test. The generated quillcheck.js is committed for static hosting. Open demo.html directly to test offline.
 
-Licensed under MIT.
+MIT for the library. See THIRD-PARTY.txt for the bundled US English dictionary, nspell and is-buffer notices.
