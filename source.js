@@ -16,7 +16,8 @@ const verbRule = (prefix, table) => [
   new RegExp('\\b(' + prefix + ') (' + [...table.keys()].join('|') + ')\\b','gi'),
   m => m[1]+' '+table.get(m[2].toLowerCase())
 ];
-  const rules = [
+const {parse,agreement,patterns}=require('./grammar');
+  const rules = [...patterns,
     ['agreement', /\b(he|she|it) (have|go|do|are)\b/gi,
       m => m[1]+' '+({have:'has',go:'goes',do:'does',are:'is'})[m[2].toLowerCase()],
       'Check the verb for a singular subject.'],
@@ -49,6 +50,7 @@ const verbRule = (prefix, table) => [
       }
     }
 
+    agreement(masked,issues);
     if (spelling) {
       dictionary ||= nspell(aff,dic);
       const covered = new Set(issues.map(x=>x.offset));
@@ -195,6 +197,7 @@ function attach(target, options={}) {
 function attachAll(selector='[data-grammar]',options){
   return Array.from(document.querySelectorAll(selector),field=>attach(field,options));
 }
-module.exports={check,suggest,addWords,attach,attachAll};
+module.exports={parse,check,suggest,addWords,attach,attachAll};
+
 
 

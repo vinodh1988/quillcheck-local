@@ -30,3 +30,28 @@ assert.deepEqual(check('QuillCheck',{spelling:false}),[]);
 q.addWords(['QuillCheck']);
 assert.deepEqual(check('QuillCheck'),[]);
 console.log(count+' verb corrections and 20 regression assertions passed');
+function verifyCases(cases,clean,options={spelling:false}){
+  for(const [text,expected] of cases){
+    const issues=q.check(text,options);
+    assert.equal(issues.length,1,text+JSON.stringify(issues));
+    const {offset,length,original,replacement}=issues[0];
+    assert.equal(original,text.slice(offset,offset+length));
+    assert.equal(text.slice(0,offset)+replacement+text.slice(offset+length),expected);
+    assert.deepEqual(q.check(expected,options),[],expected);
+  }
+  for(const text of clean) assert.deepEqual(q.check(text,options),[],text);
+  console.log(cases.length+' correction pairs and '+clean.length+' clean controls passed');
+}
+verifyCases([
+ ['I am agree with you.','I agree with you.'],['She is senior than me.','She is senior to me.'],
+ ['I have worked since five years.','I have worked for five years.'],
+ ['One of my friend is here.','One of my friends is here.'],
+ ['I look forward to meet you.','I look forward to meeting you.'],
+ ['The informations are incorrect.','The information is incorrect.'],
+ ['The book on the projects are here.','The book on the projects is here.'],
+ ['One of my friends are here.','One of my friends is here.'],
+ ['They usually walks home.','They usually walk home.'],['These child are ready.','These children are ready.'],
+ ['She work here.','She works here.'],['The students has time.','The students have time.']
+],['If she were here, I would go.','Did he work today?','We have waited since Monday.',
+   'One of the project managers arrived.','I agree.','She has been here since two years ago.']);
+assert.equal(q.parse('The book on the projects is here.')[0].verb,5);
