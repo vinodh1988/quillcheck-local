@@ -68,3 +68,22 @@ verifyCases([
  "Visit https://example.com/a,b or email me@site.com.","I sent it to many friends.","Dr.Smith","We are going to school."]);
 assert.deepEqual(q.check('Its raining.Hi',{context:false,punctuation:false,spelling:false}),[]);
 
+verifyCases([['In order to help, call me.','To help, call me.'],
+ ['The final outcome was clear.','The outcome was clear.'],
+ ['I walk on a daily basis.','I walk daily.']],['The final report is ready.'],{style:true});
+assert.deepEqual(q.check('In order to help, call me.'),[]);
+assert.equal(q.analyze('').readingEase,null);
+assert.equal(q.analyze('123').gradeLevel,null);
+const stats=q.analyze('The cat sat. The dog ran.',{longSentenceWords:2});
+assert.equal(stats.words,6);
+assert.equal(stats.sentences,2);
+assert.equal(stats.estimatedSyllables,6);
+assert.equal(stats.longSentences.length,2);
+assert.equal(stats.longSentences[1].offset,13);
+assert.equal(stats.readingEase,119.2);
+assert.equal(stats.gradeLevel,-2.6);
+const sample='😀 The report was written by Sam.';
+const candidate=q.analyze(sample).passiveCandidates[0];
+assert.equal(sample.slice(candidate.offset,candidate.offset+candidate.length),'was written by');
+assert.equal(q.analyze('Sam wrote the report.').passiveCandidates.length,0);
+console.log('Readability and style checks passed');

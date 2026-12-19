@@ -13,14 +13,40 @@ button{background:#dff4e9;border:0;border-radius:6px;padding:9px 13px;color:#075
 button:hover{background:#bce7d4}
 .qc-panel{color:#52655e;font-size:14px}
 </style>
-<small>QUILLCHECK LOCAL &nbsp; / &nbsp; OFFLINE DEMO  ·  v0.4.0</small>
+<small>QUILLCHECK LOCAL &nbsp; / &nbsp; OFFLINE DEMO  ·  v0.5.0</small>
 <h1>Review your writing</h1>
-Edit either sample. Click an underlined phrase to see suggestions. Blue marks grammar and punctuation. Red marks spelling.
+Edit either sample. Click an underlined phrase to see suggestions. Blue marks grammar and punctuation. Red marks spelling. Purple marks optional style suggestions.
 <section><label for="title">Subject</label>
 <input id="title" data-grammar value="An university visit" spellcheck="false"></section>
 <section><label for="body">Message</label>
-<textarea id="body" rows="4" data-grammar spellcheck="false">He go to the ofice. She has wrote the wrong adress.</textarea></section>
+<textarea id="body" rows="4" data-grammar spellcheck="false">One of my friend is here. Its raining. In order to help, check the adress. The report was written by Sam.</textarea></section>
 US English · Your text stays in this browser. Added words last until you reload.
-<script src="quillcheck.js?v=0.4.0"></script>
-<script>QuillCheck.attachAll()</script></html>
+<script src="quillcheck.js?v=0.5.0"></script>
+<section>
+<label><input type="checkbox" id="style" checked style="width:auto"> Suggest shorter wording</label>
+<h2>Message readability</h2>
+<div id="metrics" aria-live="polite"></div>
+<small>Estimates are less reliable for short samples.</small>
+</section>
+<script>
+const field=document.querySelector('#body'), toggle=document.querySelector('#style');
+let controls=[];
+function setup(){
+  controls.forEach(c=>c.detach());
+  controls=QuillCheck.attachAll('[data-grammar]',{style:toggle.checked});
+}
+function update(){
+  const r=QuillCheck.analyze(field.value);
+  document.querySelector('#metrics').textContent=[
+    r.words+' words',r.sentences+' sentences','Reading ease '+(r.readingEase??'—'),
+    'Grade level '+(r.gradeLevel??'—'),r.longSentences.length+' over 25 words',
+    r.passiveCandidates.length+' possible passive phrases'
+  ].join(' · ');
+}
+toggle.onchange=setup;
+field.addEventListener('input',update);
+setup();
+update();
+</script></html>
+
 
