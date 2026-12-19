@@ -55,3 +55,16 @@ verifyCases([
 ],['If she were here, I would go.','Did he work today?','We have waited since Monday.',
    'One of the project managers arrived.','I agree.','She has been here since two years ago.']);
 assert.equal(q.parse('The book on the projects is here.')[0].verb,5);
+verifyCases([
+ ["Your going to win.","You're going to win."],["You're phone is here.","Your phone is here."],
+ ["Their going to win.","They're going to win."],["There car is blue.","Their car is blue."],
+ ["Their is a bird.","There is a bird."],["Its raining.","It's raining."],
+ ["It's tail is long.","Its tail is long."],["It is to late.","It is too late."],
+ ["Than we left.","Then we left."],["Better then ever.","Better than ever."],
+ ["I should of gone.","I should have gone."],["Don't loose your keys.","Don't lose your keys."],
+ ["Hello,world!","Hello, world!"],["Hello.Next","Hello. Next"],["Wait,, please.","Wait, please."],
+ ["Hi!  Good morning.","Hi! Good morning."],["Time : now.","Time: now."],["I dont agree.","I don't agree."]
+],["It's a great day.","Its color is blue.","Your name is here.","They work there.","The price is 1,200.50.",
+ "Visit https://example.com/a,b or email me@site.com.","I sent it to many friends.","Dr.Smith","We are going to school."]);
+assert.deepEqual(q.check('Its raining.Hi',{context:false,punctuation:false,spelling:false}),[]);
+

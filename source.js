@@ -17,7 +17,7 @@ const verbRule = (prefix, table) => [
   m => m[1]+' '+table.get(m[2].toLowerCase())
 ];
 const {parse,agreement,patterns}=require('./grammar');
-  const rules = [...patterns,
+  const rules = [...require('./context'),...patterns,
     ['agreement', /\b(he|she|it) (have|go|do|are)\b/gi,
       m => m[1]+' '+({have:'has',go:'goes',do:'does',are:'is'})[m[2].toLowerCase()],
       'Check the verb for a singular subject.'],
@@ -33,13 +33,15 @@ const {parse,agreement,patterns}=require('./grammar');
   ];
 
 
-  function check(text, {spelling=true, words=[]}={}) {
+  function check(text, {spelling=true, words=[], context=true, punctuation=true}={}) {
     const issues = [];
     const local = new Set(words.map(w=>w.toLowerCase()));
     const ignored = w=>personal.has(w.toLowerCase()) || local.has(w.toLowerCase());
     const masked = text.replace(/(?:https?:\/\/|www\.)\S+|(?<!\S)[^\s@]+@[^\s@]+|\x60[^\x60\n]*\x60/gi,m=>'_'.repeat(m.length));
     for (const [ruleId, pattern, fix, message] of rules) {
+      if(!context && ruleId==='context' || !punctuation && ['spacing','punctuation'].includes(ruleId)) continue;
       for (const match of masked.matchAll(pattern)) {
+        if(ruleId==='spacing' && match[0]==='.' && /\b(?:Mrs|Prof|Dr|Mr|Ms|St|etc)$/i.test(masked.slice(0,match.index))) continue;
         const original = match[0];
         if (ruleId==='typo' && ignored(original)) continue;
         if (ruleId==='agreement' && /\b(?:did|does|will|can|could|would|should|may|might|must|let|make|help|that)\s+$/i.test(text.slice(0,match.index))) continue;
@@ -62,7 +64,12 @@ const {parse,agreement,patterns}=require('./grammar');
           replacement:null,message:'Unknown word in the US English dictionary.'});
       }
     }
-    return issues.sort((a,b)=>a.offset-b.offset);
+    let end=0;
+    return issues.sort((a,b)=>a.offset-b.offset || b.length-a.length).filter(issue=>{
+      if(issue.offset<end) return false;
+      end=issue.offset+issue.length;
+      return true;
+    });
   }
   function suggest(word) {
     dictionary ||= nspell(aff,dic);
@@ -143,7 +150,7 @@ function attach(target, options={}) {
     for(const issue of issues){
       if(issue.offset>=cursor){
         const span=make('span');
-        span.style.textDecoration='underline wavy '+(['spelling','typo'].includes(issue.ruleId)?'#cf3152':'#3669d4');
+        span.style.textDecoration='underline wavy '+(['spelling','typo','context'].includes(issue.ruleId)?'#cf3152':'#3669d4');
         span.style.textUnderlineOffset='3px';
         span.textContent=issue.original;
         mirror.append(value.slice(cursor,issue.offset),span);
@@ -198,6 +205,7 @@ function attachAll(selector='[data-grammar]',options){
   return Array.from(document.querySelectorAll(selector),field=>attach(field,options));
 }
 module.exports={parse,check,suggest,addWords,attach,attachAll};
+
 
 
 
