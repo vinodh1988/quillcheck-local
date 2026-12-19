@@ -1,0 +1,22 @@
+{
+  "name": "quillcheck-local",
+  "version": "0.1.0",
+  "description": "Offline English proofreading rules and accessible review panels for text fields",
+  "main": "quillcheck.js",
+  "files": [
+    "quillcheck.js",
+    "demo.html",
+    "test.js"
+  ],
+  "scripts": {
+    "test": "node test.js"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vinodh1988/quillcheck-local.git"
+  }
+}

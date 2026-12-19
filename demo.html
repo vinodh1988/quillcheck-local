@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QuillCheck Local · Playground</title>
+<style>
+body{margin:8vh auto;padding:0 5%;max-width:720px;background:#f6f5ef;color:#193933;font:16px/1.6 system-ui}
+small{font-weight:bold;letter-spacing:.14em;color:#137360}
+h1{font:normal clamp(36px,7vw,60px) Georgia;margin:18px 0}
+section{background:white;padding:5%;border:1px solid #dce1d8;border-radius:18px;margin:20px 0}
+label{font-weight:650;display:block}
+textarea,input{box-sizing:border-box;width:100%;padding:14px;border:1px solid #a5bbb3;border-radius:8px;font:20px/1.6 Georgia;color:inherit;margin:10px 0}
+button{background:#dff4e9;border:0;border-radius:6px;padding:9px 13px;color:#075946;font:bold 15px system-ui;cursor:pointer;margin:5px 8px 5px 0}
+button:hover{background:#bce7d4}
+.qc-panel{color:#52655e;font-size:14px}
+</style>
+<small>QUILLCHECK LOCAL &nbsp; / &nbsp; OFFLINE DEMO</small>
+<h1>Review your writing</h1>
+Edit either sample. Select a green suggestion to apply it.
+<section><label for="title">Subject</label>
+<input id="title" data-grammar value="An university visit" spellcheck="false"></section>
+<section><label for="body">Message</label>
+<textarea id="body" rows="4" data-grammar spellcheck="false">He go to the ofice. She did not went to the the meeting.</textarea></section>
+Seven sample rules run in your browser. Some mistakes will go undetected.
+<script src="quillcheck.js"></script>
+<script>QuillCheck.attachAll()</script></html>
